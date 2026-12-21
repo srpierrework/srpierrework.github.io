@@ -140,3 +140,16 @@ footer {
   .site-header { align-items: flex-start; flex-direction: column; }
   nav { gap: .9rem; }
 }
+
+.timeline { display: grid; gap: 1rem; }
+.job {
+  padding: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.job h3 { margin: 0 0 .25rem; }
+.job p, .job li { color: var(--muted); }
+.job .dates { margin: 0 0 .6rem; font-size: .95rem; font-weight: 600; color: var(--accent); }
+.job ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+.formation { margin-top: 1.5rem; color: var(--muted); }
