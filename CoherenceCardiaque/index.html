@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Cohérence cardiaque</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e7f1ef;
+        --bg-deep: #d5e9e6;
+        --surface: #fdfefe;
+        --surface-soft: #eef6f4;
+        --ink: #12322f;
+        --muted: #52706b;
+        --line: #c9ded9;
+        --accent: #0d7a72;
+        --accent-strong: #0a5f58;
+        --accent-soft: #d3ece7;
+        --warm: #c7742c;
+        --warm-soft: #f7e6d2;
+        --stage-top: #e3f4f0;
+        --stage-bottom: #bcdfe0;
+        --stage-glow: rgba(255, 255, 255, 0.75);
+        --wave-main: #0d7a72;
+        --wave-mid: rgba(38, 150, 143, 0.45);
+        --wave-far: rgba(90, 175, 168, 0.28);
+        --guide: rgba(18, 50, 47, 0.22);
+        --orb-core: #ffffff;
+        --orb-mid: #8fd8cd;
+        --orb-edge: #0d7a72;
+        --orb-text: #0a4f49;
+        --shadow: 0 18px 44px rgba(18, 64, 60, 0.14);
+        --radius: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #06161b;
+          --bg-deep: #040f13;
+          --surface: #0c2229;
+          --surface-soft: #102b33;
+          --ink: #e7f4f1;
+          --muted: #9dbab4;
+          --line: #1d3d45;
+          --accent: #3ec6b4;
+          --accent-strong: #5fd8c6;
+          --accent-soft: #123a3a;
+          --warm: #eda76a;
+          --warm-soft: #3a2c1c;
+          --stage-top: #0d3038;
+          --stage-bottom: #061a20;
+          --stage-glow: rgba(62, 198, 180, 0.22);
+          --wave-main: #4fd6c3;
+          --wave-mid: rgba(79, 214, 195, 0.42);
+          --wave-far: rgba(79, 214, 195, 0.22);
+          --guide: rgba(231, 244, 241, 0.22);
+          --orb-core: #ffffff;
+          --orb-mid: #a9ecdf;
+          --orb-edge: #2ba695;
+          --orb-text: #07332f;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(1100px 520px at 85% -10%, var(--bg-deep), transparent 65%),
+          var(--bg);
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: clamp(16px, 3.5vw, 36px) clamp(14px, 3.5vw, 32px) 44px;
+      }
+
+      .intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px 28px;
+        margin-bottom: 18px;
+      }
+      .intro p.lead {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.55rem, 4.2vw, 2.3rem);
+        font-weight: 600;
+        line-height: 1.15;
+        max-width: 22ch;
+      }
+      .intro p.lead em { color: var(--accent-strong); }
+      .rhythm-badge {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 9px 18px 9px 14px;
+        box-shadow: var(--shadow);
+        font-size: 0.92rem;
+        color: var(--muted);
+        max-width: 100%;
+      }
+      .rhythm-badge svg { flex: none; }
+      .rhythm-badge strong { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background:
+          radial-gradient(720px 340px at 50% 8%, var(--stage-glow), transparent 70%),
+          linear-gradient(180deg, var(--stage-top), var(--stage-bottom));
+        box-shadow: var(--shadow);
+        height: clamp(400px, 58vh, 560px);
+      }
+      .stage canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .stage-top {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        padding: clamp(16px, 3vw, 26px) clamp(18px, 3.5vw, 32px);
+        pointer-events: none;
+      }
+      .phase-word {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        font-weight: 600;
+        line-height: 1;
+        margin: 0;
+        transition: color 0.6s ease;
+      }
+      .phase-word.inspire { color: var(--accent-strong); }
+      .phase-word.expire { color: var(--warm); }
+      .phase-sub {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: clamp(0.95rem, 2.6vw, 1.05rem);
+      }
+      .timer-box { text-align: right; flex: none; }
+      .timer-remaining {
+        font-size: clamp(1.7rem, 5vw, 2.5rem);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        margin: 0;
+      }
+      .timer-label {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .gong-tag {
+        position: absolute;
+        left: clamp(14px, 3vw, 28px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--muted);
+        pointer-events: none;
+        padding: 4px 10px 4px 7px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--surface) 68%, transparent);
+      }
+      .gong-tag .dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        flex: none;
+      }
+      .gong-tag.high { top: 31%; }
+      .gong-tag.high .dot { background: var(--warm); box-shadow: 0 0 0 4px var(--warm-soft); }
+      .gong-tag.low { bottom: 15%; }
+      .gong-tag.low .dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .progress-track {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 6px;
+        background: rgba(127, 160, 155, 0.25);
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), var(--warm));
+        border-radius: 0 3px 3px 0;
+        transition: width 0.25s linear;
+      }
+
+      /* ---------- Main controls ---------- */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0 26px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 56px;
+        padding: 14px 34px;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 1.12rem;
+        font-weight: 600;
+        box-shadow: 0 10px 26px rgba(13, 122, 114, 0.35);
+        transition: transform 0.15s ease, background 0.2s ease;
+      }
+      @media (prefers-color-scheme: dark) {
+        .btn-primary { color: #04211d; }
+      }
+      .btn-primary:hover { background: var(--accent-strong); }
+      .btn-primary:active { transform: scale(0.98); }
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 56px;
+        padding: 13px 24px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 1.02rem;
+        font-weight: 500;
+      }
+      .btn-ghost:hover:not(:disabled) { border-color: var(--accent); }
+      .session-stats {
+        margin-left: auto;
+        display: flex;
+        gap: 26px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .session-stats div { text-align: right; }
+      .session-stats strong {
+        display: block;
+        color: var(--ink);
+        font-size: 1.25rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+
+      /* ---------- Panels ---------- */
+      .panels {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px clamp(18px, 3vw, 26px) 24px;
+        box-shadow: var(--shadow);
+      }
+      .panel h2 {
+        margin: 0 0 4px;
+        font-size: 1.08rem;
+        font-weight: 600;
+      }
+      .panel .hint {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 0.93rem;
+        line-height: 1.45;
+      }
+
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 18px;
+      }
+      .preset {
+        min-height: 44px;
+        min-width: 58px;
+        padding: 9px 15px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      }
+      .preset:hover:not(:disabled) { border-color: var(--accent); }
+      .preset[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+      @media (prefers-color-scheme: dark) {
+        .preset[aria-pressed="true"] { color: #04211d; }
+      }
+      .stepper-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--surface-soft);
+      }
+      .stepper button {
+        width: 48px;
+        height: 48px;
+        border: none;
+        background: transparent;
+        color: var(--accent-strong);
+        font-size: 1.4rem;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+      }
+      .stepper button:hover:not(:disabled) { background: var(--accent-soft); }
+      .stepper output {
+        min-width: 96px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1.05rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .stepper-note { color: var(--muted); font-size: 0.92rem; }
+
+      .toggle-list { display: grid; gap: 10px; margin-bottom: 18px; }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 48px;
+        padding: 6px 4px 6px 2px;
+      }
+      .toggle-row .t-label { font-weight: 500; }
+      .toggle-row .t-sub { display: block; color: var(--muted); font-size: 0.87rem; font-weight: 400; margin-top: 1px; }
+      .switch {
+        flex: none;
+        width: 56px;
+        height: 36px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-soft);
+        position: relative;
+        transition: background 0.2s ease, border-color 0.2s ease;
+        padding: 0;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 3px; left: 3px;
+        width: 27px; height: 27px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .switch[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .switch[aria-pressed="true"]::after {
+        transform: translateX(21px);
+        background: #fff;
+      }
+      .volume-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .volume-row label { font-weight: 500; flex: none; }
+      .volume-row output {
+        min-width: 44px;
+        text-align: right;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-height: 36px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .preview-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .preview-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-soft);
+        color: var(--ink);
+        text-align: left;
+        font-weight: 500;
+        font-size: 0.95rem;
+        line-height: 1.25;
+      }
+      .preview-btn small { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+      .preview-btn:hover:not(:disabled) { border-color: var(--accent); }
+      .preview-btn .p-dot {
+        flex: none;
+        width: 12px; height: 12px; border-radius: 50%;
+      }
+      .preview-btn.low .p-dot { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+      .preview-btn.high .p-dot { background: var(--warm); box-shadow: 0 0 0 5px var(--warm-soft); }
+
+      .how {
+        margin-top: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px clamp(18px, 3vw, 26px) 8px;
+        box-shadow: var(--shadow);
+      }
+      .how h2 { margin: 0 0 14px; font-size: 1.08rem; font-weight: 600; }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 0;
+        padding: 0 0 16px;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        color: var(--muted);
+        line-height: 1.55;
+        font-size: 0.97rem;
+      }
+      .steps li::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+        font-weight: 700;
+        margin-bottom: 9px;
+      }
+      .steps strong { color: var(--ink); font-weight: 600; }
+
+      footer {
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px; height: 1px;
+        margin: -1px; padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 760px) {
+        .panels { grid-template-columns: 1fr; }
+        .steps { grid-template-columns: 1fr; gap: 14px; }
+        .session-stats { margin-left: 0; width: 100%; justify-content: flex-start; }
+        .session-stats div { text-align: left; }
+        .stage { height: clamp(380px, 56vh, 500px); }
+        .rhythm-badge { gap: 10px; padding: 8px 14px 8px 11px; font-size: 0.86rem; }
+        .rhythm-badge svg { width: 38px; }
+        .gong-tag { font-size: 0.78rem; }
+        .gong-tag .tag-suffix { display: none; }
+        .btn-primary { flex: 1; justify-content: center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn-primary, .switch, .switch::after, .preset { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="intro">
+        <p class="lead">Respirez au rythme de la vague, <em>cinq secondes</em> à la fois.</p>
+        <div class="rhythm-badge" aria-label="Rythme : 5 secondes d'inspiration, 5 secondes d'expiration, soit 6 respirations par minute">
+          <svg width="52" height="22" viewBox="0 0 52 22" fill="none" aria-hidden="true">
+            <path d="M1 11 C7 1, 13 1, 19 11 C25 21, 31 21, 37 11 C42 3, 47 2, 51 6" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span><strong>5 s</strong> inspire · <strong>5 s</strong> expire · <strong>6</strong> respirations/min</span>
+        </div>
+      </div>
+
+      <section class="stage" aria-label="Vague de respiration">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="stage-top">
+          <div>
+            <p class="phase-word inspire" id="phaseWord">Prêt&nbsp;?</p>
+            <p class="phase-sub" id="phaseSub">Installez-vous confortablement, les pieds au sol.</p>
+          </div>
+          <div class="timer-box">
+            <p class="timer-remaining" id="remaining">5:00</p>
+            <p class="timer-label" id="timerLabel">sur 5 min</p>
+          </div>
+        </div>
+        <div class="gong-tag high"><span class="dot"></span><span>Gong aigu<span class="tag-suffix"> — haut de la vague</span></span></div>
+        <div class="gong-tag low"><span class="dot"></span><span>Gong grave<span class="tag-suffix"> — bas de la vague</span></span></div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </section>
+
+      <div class="controls">
+        <button class="btn-primary" id="mainBtn" type="button">
+          <svg id="mainBtnIcon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5 3.5v13c0 .8.9 1.3 1.6.9l10-6.5c.6-.4.6-1.4 0-1.8l-10-6.5C5.9 2.2 5 2.7 5 3.5z"/>
+          </svg>
+          <span id="mainBtnText">Commencer</span>
+        </button>
+        <button class="btn-ghost" id="resetBtn" type="button" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/>
+          </svg>
+          Réinitialiser
+        </button>
+        <div class="session-stats" aria-label="Statistiques de la séance">
+          <div><strong id="statCycles">0</strong>respirations</div>
+          <div><strong id="statElapsed">0:00</strong>écoulé</div>
+          <div><strong id="statTotal">5:00</strong>durée totale</div>
+        </div>
+      </div>
+
+      <div class="panels">
+        <section class="panel" aria-labelledby="durationTitle">
+          <h2 id="durationTitle">Durée de la séance</h2>
+          <p class="hint">Cinq minutes par défaut — le format classique de la cohérence cardiaque. Choisissez une durée ou ajustez-la minute par minute.</p>
+          <div class="presets" id="presets" role="group" aria-label="Durées prédéfinies"></div>
+          <div class="stepper-row">
+            <div class="stepper">
+              <button id="minusBtn" type="button" aria-label="Réduire la durée d'une minute">−</button>
+              <output id="durationOutput" aria-live="polite">5 min</output>
+              <button id="plusBtn" type="button" aria-label="Augmenter la durée d'une minute">+</button>
+            </div>
+            <span class="stepper-note" id="durationNote">soit 30 respirations complètes</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="soundTitle">
+          <h2 id="soundTitle">Gongs et musique</h2>
+          <p class="hint">Un gong grave marque le bas de la vague (inspirez), un gong aigu le haut (expirez) — impossible de les confondre, même les yeux fermés.</p>
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <span class="t-label">Gongs<span class="t-sub">Grave en bas, aigu en haut</span></span>
+              <button class="switch" id="gongToggle" type="button" aria-pressed="true" aria-label="Activer ou couper les gongs"></button>
+            </div>
+            <div class="toggle-row">
+              <span class="t-label">Musique d'ambiance<span class="t-sub">Nappes douces générées en direct, libres de droits</span></span>
+              <button class="switch" id="musicToggle" type="button" aria-pressed="true" aria-label="Activer ou couper la musique d'ambiance"></button>
+            </div>
+            <div class="toggle-row">
+              <span class="t-label">Vibration<span class="t-sub">Un léger retour tactile à chaque gong</span></span>
+              <button class="switch" id="vibrateToggle" type="button" aria-pressed="false" aria-label="Activer ou couper la vibration"></button>
+            </div>
+          </div>
+          <div class="volume-row">
+            <label for="volume">Volume</label>
+            <input type="range" id="volume" min="0" max="100" value="70" step="1" />
+            <output id="volumeOutput" for="volume">70&nbsp;%</output>
+          </div>
+          <div class="preview-row">
+            <button class="preview-btn low" id="previewLow" type="button">
+              <span class="p-dot" aria-hidden="true"></span>
+              <span>Écouter le gong grave<small>Bas de la vague → inspirez</small></span>
+            </button>
+            <button class="preview-btn high" id="previewHigh" type="button">
+              <span class="p-dot" aria-hidden="true"></span>
+              <span>Écouter le gong aigu<small>Haut de la vague → expirez</small></span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section class="how" aria-labelledby="howTitle">
+        <h2 id="howTitle">Comment ça marche</h2>
+        <ol class="steps">
+          <li><strong>Suivez la sphère.</strong> Elle monte le long de la sinusoïde pendant 5 secondes : inspirez lentement, par le nez si possible.</li>
+          <li><strong>Écoutez les gongs.</strong> Le gong aigu, au sommet, signale l'expiration ; le gong grave, au creux, relance l'inspiration.</li>
+          <li><strong>Laissez la vague descendre.</strong> Expirez 5 secondes, sans forcer, jusqu'au prochain gong grave. Six respirations par minute, en continu.</li>
+        </ol>
+      </section>
+
+      <footer>
+        La musique d'ambiance est composée et jouée en direct dans votre navigateur&nbsp;:
+        elle est libre de droits et aucun fichier audio externe n'est chargé.
+        L'écran reste allumé pendant la séance lorsque l'appareil le permet.
+      </footer>
+
+      <p class="visually-hidden" id="liveRegion" aria-live="polite"></p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var PHASE = 5;               // secondes par phase (inspiration / expiration)
+        var CYCLE = PHASE * 2;       // 10 s par respiration complète
+        var GONG_LOW = 293.66;       // ré 4 — bas de la vague
+        var GONG_HIGH = 587.33;      // ré 5 — haut de la vague (une octave plus haut)
+        var PRESETS = [1, 3, 5, 10, 15, 20];
+
+        // Progression d'accords douce (do maj9 – la min9 – fa maj9 – sol add9),
+        // un accord par respiration complète, en fréquences (Hz).
+        var CHORDS = [
+          { bass: 65.41,  notes: [130.81, 196.00, 246.94, 329.63], plucks: [659.25, 587.33] },
+          { bass: 55.00,  notes: [110.00, 164.81, 196.00, 246.94], plucks: [523.25, 493.88] },
+          { bass: 43.65,  notes: [174.61, 261.63, 329.63, 392.00], plucks: [659.25, 783.99] },
+          { bass: 49.00,  notes: [196.00, 246.94, 293.66, 440.00], plucks: [587.33, 659.25] }
+        ];
+
+        var els = {
+          canvas: document.getElementById("wave"),
+          phaseWord: document.getElementById("phaseWord"),
+          phaseSub: document.getElementById("phaseSub"),
+          remaining: document.getElementById("remaining"),
+          timerLabel: document.getElementById("timerLabel"),
+          progressFill: document.getElementById("progressFill"),
+          mainBtn: document.getElementById("mainBtn"),
+          mainBtnText: document.getElementById("mainBtnText"),
+          mainBtnIcon: document.getElementById("mainBtnIcon"),
+          resetBtn: document.getElementById("resetBtn"),
+          statCycles: document.getElementById("statCycles"),
+          statElapsed: document.getElementById("statElapsed"),
+          statTotal: document.getElementById("statTotal"),
+          presets: document.getElementById("presets"),
+          minusBtn: document.getElementById("minusBtn"),
+          plusBtn: document.getElementById("plusBtn"),
+          durationOutput: document.getElementById("durationOutput"),
+          durationNote: document.getElementById("durationNote"),
+          gongToggle: document.getElementById("gongToggle"),
+          musicToggle: document.getElementById("musicToggle"),
+          vibrateToggle: document.getElementById("vibrateToggle"),
+          volume: document.getElementById("volume"),
+          volumeOutput: document.getElementById("volumeOutput"),
+          previewLow: document.getElementById("previewLow"),
+          previewHigh: document.getElementById("previewHigh"),
+          liveRegion: document.getElementById("liveRegion")
+        };
+
+        var state = "idle"; // idle | running | paused | done
+        var durationMin = 5;
+        var settings = { gong: true, music: true, vibrate: false, volume: 0.7 };
+
+        var ctx = null;            // AudioContext
+        var masterGain = null, musicGain = null, gongGain = null, reverb = null, reverbGain = null;
+        var sessionStartCtx = 0;   // ctx.currentTime correspondant à elapsed = 0
+        var pausedElapsed = 0;
+        var schedulerTimer = null;
+        var nextGongAt = 0;        // prochain gong, en secondes de séance
+        var nextChordAt = 0;       // prochain accord, en secondes de séance
+        var chordIndex = 0;
+        var lastBoundary = -1;     // dernière frontière de phase franchie (pour vibration/UI)
+        var lastPhase = null;
+        var wakeLock = null;
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function durationSec() { return durationMin * 60; }
+        function fmt(sec) {
+          sec = Math.max(0, Math.round(sec));
+          var m = Math.floor(sec / 60), s = sec % 60;
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function announce(msg) { els.liveRegion.textContent = msg; }
+
+        /* ---------------- Audio ---------------- */
+
+        function ensureCtx() {
+          if (ctx && ctx.state !== "closed") return ctx;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          ctx = new AC();
+
+          var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -20;
+          comp.knee.value = 24;
+          comp.ratio.value = 6;
+          comp.connect(ctx.destination);
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = settings.volume;
+          masterGain.connect(comp);
+
+          // Réverbération générée (bruit décroissant) pour la profondeur.
+          reverb = ctx.createConvolver();
+          var len = Math.floor(ctx.sampleRate * 2.8);
+          var impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+          for (var ch = 0; ch < 2; ch++) {
+            var data = impulse.getChannelData(ch);
+            for (var i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+            }
+          }
+          reverb.buffer = impulse;
+          reverbGain = ctx.createGain();
+          reverbGain.gain.value = 0.5;
+          reverb.connect(reverbGain);
+          reverbGain.connect(masterGain);
+
+          musicGain = ctx.createGain();
+          musicGain.gain.value = settings.music ? 0.9 : 0;
+          var musicFilter = ctx.createBiquadFilter();
+          musicFilter.type = "lowpass";
+          musicFilter.frequency.value = 1100;
+          musicFilter.Q.value = 0.4;
+          musicGain.connect(musicFilter);
+          musicFilter.connect(masterGain);
+          musicFilter.connect(reverb);
+
+          gongGain = ctx.createGain();
+          gongGain.gain.value = 0.9;
+          gongGain.connect(masterGain);
+          gongGain.connect(reverb);
+
+          return ctx;
+        }
+
+        function playGong(freq, when, isFinal) {
+          if (!ctx) return;
+          var partials = [
+            { ratio: 1.0,  gain: 1.0,  decay: isFinal ? 8.0 : 4.6 },
+            { ratio: 2.02, gain: 0.52, decay: isFinal ? 5.5 : 3.2 },
+            { ratio: 2.74, gain: 0.30, decay: 2.2 },
+            { ratio: 3.76, gain: 0.16, decay: 1.4 },
+            { ratio: 5.40, gain: 0.07, decay: 0.8 }
+          ];
+          var peak = 0.20;
+          partials.forEach(function (p) {
+            var osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = freq * p.ratio;
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(0, when);
+            g.gain.linearRampToValueAtTime(peak * p.gain, when + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, when + p.decay);
+            osc.connect(g);
+            g.connect(gongGain);
+            osc.start(when);
+            osc.stop(when + p.decay + 0.1);
+          });
+          // Frappe douce : un souffle de bruit filtré très bref.
+          var noiseLen = Math.floor(ctx.sampleRate * 0.12);
+          var noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+          var nd = noiseBuf.getChannelData(0);
+          for (var i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+          var noise = ctx.createBufferSource();
+          noise.buffer = noiseBuf;
+          var bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = freq * 2;
+          bp.Q.value = 1.1;
+          var ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.05, when);
+          ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.12);
+          noise.connect(bp); bp.connect(ng); ng.connect(gongGain);
+          noise.start(when);
+        }
+
+        function playChord(chord, when, cycleNumber) {
+          if (!ctx) return;
+          var attack = 3.6, holdUntil = 7.2, releaseEnd = 12.4;
+          function pad(freq, peak, type) {
+            [-4, 4].forEach(function (cents) {
+              var osc = ctx.createOscillator();
+              osc.type = type || "triangle";
+              osc.frequency.value = freq;
+              osc.detune.value = cents;
+              var g = ctx.createGain();
+              g.gain.setValueAtTime(0, when);
+              g.gain.linearRampToValueAtTime(peak, when + attack);
+              g.gain.setValueAtTime(peak, when + holdUntil);
+              g.gain.linearRampToValueAtTime(0, when + releaseEnd);
+              osc.connect(g);
+              g.connect(musicGain);
+              osc.start(when);
+              osc.stop(when + releaseEnd + 0.1);
+            });
+          }
+          pad(chord.bass, 0.055, "sine");
+          chord.notes.forEach(function (f) { pad(f, 0.026); });
+
+          // Deux notes pincées très douces, au milieu de chaque phase,
+          // en alternance d'une respiration à l'autre pour éviter la monotonie.
+          if (cycleNumber % 2 === 0) {
+            [2.5, 7.5].forEach(function (offset, idx) {
+              var t = when + offset;
+              var osc = ctx.createOscillator();
+              osc.type = "sine";
+              osc.frequency.value = chord.plucks[idx % chord.plucks.length];
+              var g = ctx.createGain();
+              g.gain.setValueAtTime(0, t);
+              g.gain.linearRampToValueAtTime(0.032, t + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+              osc.connect(g);
+              g.connect(musicGain);
+              osc.start(t);
+              osc.stop(t + 3);
+            });
+          }
+        }
+
+        // Planifie gongs et accords un peu à l'avance sur l'horloge audio :
+        // le rythme reste exact même si l'affichage ralentit.
+        function schedulerTick() {
+          if (state !== "running" || !ctx) return;
+          var horizon = elapsedNow() + 0.7;
+          while (nextGongAt <= horizon && nextGongAt <= durationSec()) {
+            var isTop = Math.round(nextGongAt / PHASE) % 2 === 1;
+            var isFinal = nextGongAt >= durationSec();
+            if (settings.gong) {
+              playGong(isTop ? GONG_HIGH : GONG_LOW, sessionStartCtx + nextGongAt, isFinal);
+            }
+            nextGongAt += PHASE;
+          }
+          while (nextChordAt <= horizon && nextChordAt < durationSec()) {
+            if (settings.music) {
+              playChord(CHORDS[chordIndex % CHORDS.length], sessionStartCtx + nextChordAt, chordIndex);
+            }
+            chordIndex += 1;
+            nextChordAt += CYCLE;
+          }
+        }
+
+        function elapsedNow() {
+          if (state === "running" && ctx) return Math.max(0, ctx.currentTime - sessionStartCtx);
+          if (state === "paused") return pausedElapsed;
+          if (state === "done") return durationSec();
+          return 0;
+        }
+
+        /* ---------------- Wake lock ---------------- */
+
+        function requestWakeLock() {
+          if (!("wakeLock" in navigator)) return;
+          navigator.wakeLock.request("screen").then(function (lock) {
+            wakeLock = lock;
+          }).catch(function () { /* non bloquant */ });
+        }
+        function releaseWakeLock() {
+          if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+        }
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible" && state === "running") requestWakeLock();
+        });
+
+        /* ---------------- Session flow ---------------- */
+
+        var ICON_PLAY = '<path d="M5 3.5v13c0 .8.9 1.3 1.6.9l10-6.5c.6-.4.6-1.4 0-1.8l-10-6.5C5.9 2.2 5 2.7 5 3.5z"/>';
+        var ICON_PAUSE = '<rect x="4.5" y="3.5" width="4" height="13" rx="1.2"/><rect x="11.5" y="3.5" width="4" height="13" rx="1.2"/>';
+
+        function setMainButton(label, icon) {
+          els.mainBtnText.textContent = label;
+          els.mainBtnIcon.innerHTML = icon;
+        }
+
+        function setDurationControlsEnabled(enabled) {
+          els.minusBtn.disabled = !enabled || durationMin <= 1;
+          els.plusBtn.disabled = !enabled || durationMin >= 30;
+          Array.prototype.forEach.call(els.presets.children, function (b) { b.disabled = !enabled; });
+          els.previewLow.disabled = !enabled;
+          els.previewHigh.disabled = !enabled;
+        }
+
+        function startSession() {
+          ensureCtx();
+          if (ctx.state === "suspended") ctx.resume();
+          // Repartir d'un gain musique propre (après un fondu de fin de séance).
+          musicGain.gain.cancelScheduledValues(ctx.currentTime);
+          musicGain.gain.setValueAtTime(settings.music ? 0.9 : 0, ctx.currentTime);
+
+          sessionStartCtx = ctx.currentTime + 0.15;
+          nextGongAt = 0;
+          nextChordAt = 0;
+          chordIndex = 0;
+          lastBoundary = -1;
+          lastPhase = null;
+          state = "running";
+          schedulerTick();
+          schedulerTimer = setInterval(schedulerTick, 200);
+          requestWakeLock();
+          setMainButton("Pause", ICON_PAUSE);
+          els.resetBtn.disabled = false;
+          setDurationControlsEnabled(false);
+          announce("Séance commencée. Inspirez au gong grave.");
+        }
+
+        function pauseSession() {
+          pausedElapsed = elapsedNow();
+          state = "paused";
+          if (ctx) ctx.suspend(); // gèle l'horloge audio : tout reprend exactement où c'était
+          clearInterval(schedulerTimer);
+          releaseWakeLock();
+          setMainButton("Reprendre", ICON_PLAY);
+          els.phaseSub.textContent = "En pause — reprenez quand vous êtes prêt.";
+          announce("Séance en pause.");
+        }
+
+        function resumeSession() {
+          state = "running";
+          if (ctx) ctx.resume();
+          schedulerTimer = setInterval(schedulerTick, 200);
+          requestWakeLock();
+          setMainButton("Pause", ICON_PAUSE);
+          announce("Séance reprise.");
+        }
+
+        function finishSession() {
+          state = "done";
+          clearInterval(schedulerTimer);
+          releaseWakeLock();
+          // Fondu de sortie de la musique ; le gong final, lui, résonne librement.
+          if (ctx && musicGain) {
+            var t = ctx.currentTime;
+            musicGain.gain.cancelScheduledValues(t);
+            musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+            musicGain.gain.linearRampToValueAtTime(0, t + 2.4);
+          }
+          els.phaseWord.textContent = "Séance terminée";
+          els.phaseWord.className = "phase-word inspire";
+          els.phaseSub.textContent = "Prenez un instant avant de reprendre vos activités.";
+          setMainButton("Recommencer", ICON_PLAY);
+          els.resetBtn.disabled = false;
+          setDurationControlsEnabled(true);
+          announce("Séance terminée. " + Math.round(durationSec() / CYCLE) + " respirations complètes.");
+          updateStats(durationSec());
+        }
+
+        function resetSession() {
+          clearInterval(schedulerTimer);
+          releaseWakeLock();
+          state = "idle";
+          lastPhase = null;
+          lastBoundary = -1;
+          if (ctx && ctx.state !== "closed") {
+            var old = ctx;
+            ctx = null;
+            old.close().catch(function () {});
+          }
+          els.phaseWord.textContent = "Prêt ?";
+          els.phaseWord.className = "phase-word inspire";
+          els.phaseSub.textContent = "Installez-vous confortablement, les pieds au sol.";
+          setMainButton("Commencer", ICON_PLAY);
+          els.resetBtn.disabled = true;
+          setDurationControlsEnabled(true);
+          updateStats(0);
+        }
+
+        els.mainBtn.addEventListener("click", function () {
+          if (state === "idle" || state === "done") startSession();
+          else if (state === "running") pauseSession();
+          else if (state === "paused") resumeSession();
+        });
+        els.resetBtn.addEventListener("click", resetSession);
+
+        /* ---------------- Durée ---------------- */
+
+        function renderPresets() {
+          els.presets.innerHTML = "";
+          PRESETS.forEach(function (min) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "preset";
+            b.textContent = min + " min";
+            b.setAttribute("aria-pressed", min === durationMin ? "true" : "false");
+            b.setAttribute("aria-label", "Durée de " + min + " minutes");
+            b.addEventListener("click", function () { setDuration(min); });
+            els.presets.appendChild(b);
+          });
+        }
+
+        function setDuration(min) {
+          durationMin = Math.min(30, Math.max(1, min));
+          els.durationOutput.textContent = durationMin + " min";
+          var breaths = Math.round(durationSec() / CYCLE);
+          els.durationNote.textContent = "soit " + breaths + " respirations complètes";
+          Array.prototype.forEach.call(els.presets.children, function (b, i) {
+            b.setAttribute("aria-pressed", PRESETS[i] === durationMin ? "true" : "false");
+          });
+          els.minusBtn.disabled = durationMin <= 1 || state === "running" || state === "paused";
+          els.plusBtn.disabled = durationMin >= 30 || state === "running" || state === "paused";
+          if (state === "idle" || state === "done") updateStats(state === "done" ? durationSec() : 0);
+        }
+        els.minusBtn.addEventListener("click", function () { setDuration(durationMin - 1); });
+        els.plusBtn.addEventListener("click", function () { setDuration(durationMin + 1); });
+
+        /* ---------------- Réglages sonores ---------------- */
+
+        function bindToggle(el, key, onChange) {
+          el.addEventListener("click", function () {
+            settings[key] = !settings[key];
+            el.setAttribute("aria-pressed", settings[key] ? "true" : "false");
+            if (onChange) onChange(settings[key]);
+          });
+        }
+        bindToggle(els.gongToggle, "gong");
+        bindToggle(els.musicToggle, "music", function (on) {
+          if (ctx && musicGain && state !== "done") {
+            var t = ctx.currentTime;
+            musicGain.gain.cancelScheduledValues(t);
+            musicGain.gain.setValueAtTime(musicGain.gain.value, t);
+            musicGain.gain.linearRampToValueAtTime(on ? 0.9 : 0, t + 0.8);
+          }
+        });
+        bindToggle(els.vibrateToggle, "vibrate");
+
+        els.volume.addEventListener("input", function () {
+          settings.volume = els.volume.value / 100;
+          els.volumeOutput.textContent = els.volume.value + " %";
+          if (ctx && masterGain) {
+            masterGain.gain.setTargetAtTime(settings.volume, ctx.currentTime, 0.05);
+          }
+        });
+
+        function preview(freq) {
+          ensureCtx();
+          if (ctx.state === "suspended" && state !== "paused") ctx.resume();
+          playGong(freq, ctx.currentTime + 0.03, false);
+        }
+        els.previewLow.addEventListener("click", function () { preview(GONG_LOW); });
+        els.previewHigh.addEventListener("click", function () { preview(GONG_HIGH); });
+
+        /* ---------------- Affichage ---------------- */
+
+        function updateStats(elapsed) {
+          var remaining = Math.max(0, durationSec() - elapsed);
+          els.remaining.textContent = fmt(Math.ceil(remaining));
+          els.timerLabel.textContent = "sur " + durationMin + " min";
+          els.statCycles.textContent = Math.min(
+            Math.round(durationSec() / CYCLE),
+            Math.floor(elapsed / CYCLE)
+          );
+          els.statElapsed.textContent = fmt(elapsed);
+          els.statTotal.textContent = fmt(durationSec());
+          els.progressFill.style.width = Math.min(100, (elapsed / durationSec()) * 100) + "%";
+        }
+
+        function updatePhaseUI(elapsed) {
+          var phaseIndex = Math.floor(elapsed / PHASE);
+          var inspiring = phaseIndex % 2 === 0;
+          var phase = inspiring ? "inspire" : "expire";
+          var secondsLeft = Math.ceil(PHASE - (elapsed % PHASE));
+          if (phase !== lastPhase) {
+            lastPhase = phase;
+            els.phaseWord.textContent = inspiring ? "Inspirez" : "Expirez";
+            els.phaseWord.className = "phase-word " + phase;
+          }
+          els.phaseSub.textContent = inspiring
+            ? "Montez avec la vague — encore " + secondsLeft + " s"
+            : "Redescendez en douceur — encore " + secondsLeft + " s";
+          if (phaseIndex !== lastBoundary) {
+            lastBoundary = phaseIndex;
+            if (settings.vibrate && navigator.vibrate && state === "running") {
+              navigator.vibrate(inspiring ? 45 : 25);
+            }
+          }
+        }
+
+        /* ---------------- Canvas : la sinusoïde ---------------- */
+
+        var canvas = els.canvas;
+        var g2d = canvas.getContext("2d");
+        var view = { w: 0, h: 0 };
+        var palette = {};
+
+        function readPalette() {
+          var cs = getComputedStyle(document.documentElement);
+          ["wave-main", "wave-mid", "wave-far", "guide", "orb-core", "orb-mid", "orb-edge", "orb-text", "accent", "warm"]
+            .forEach(function (name) { palette[name] = cs.getPropertyValue("--" + name).trim(); });
+        }
+        readPalette();
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readPalette);
+
+        function resize() {
+          var rect = canvas.parentElement.getBoundingClientRect();
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          view.w = rect.width;
+          view.h = rect.height;
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          g2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas.parentElement);
+        window.addEventListener("resize", resize);
+        resize();
+
+        // Particules décoratives déterministes (petites bulles qui dérivent).
+        var particles = [];
+        for (var pi = 0; pi < 42; pi++) {
+          particles.push({
+            x: (pi * 0.6180339887) % 1,
+            y: (pi * 0.3819660113 + 0.13) % 1,
+            r: 1 + ((pi * 7) % 3),
+            speed: 0.006 + ((pi * 13) % 10) * 0.0012
+          });
+        }
+
+        function draw(nowMs) {
+          var w = view.w, h = view.h;
+          if (!w || !h) return;
+          g2d.clearRect(0, 0, w, h);
+
+          var elapsed = elapsedNow();
+          var active = state === "running" || state === "paused" || state === "done";
+          // Valeur verticale de la respiration : -1 au creux, +1 au sommet.
+          // Au repos, la sphère attend au creux, là où commence l'inspiration.
+          var v = active ? -Math.cos((2 * Math.PI * elapsed) / CYCLE) : -1;
+          var drift = reducedMotion ? 0 : nowMs / 1000;
+
+          var cx = w / 2;
+          var cy = h * 0.56;
+          var amp = Math.min(h * 0.27, 150);
+          var wavelength = Math.max(340, w * 0.62);
+          var k = (2 * Math.PI) / wavelength;
+
+          // Bulles d'ambiance
+          if (!reducedMotion) {
+            g2d.fillStyle = palette["wave-far"];
+            particles.forEach(function (p) {
+              var py = ((p.y - drift * p.speed) % 1 + 1) % 1;
+              g2d.globalAlpha = 0.35;
+              g2d.beginPath();
+              g2d.arc(p.x * w, py * h, p.r, 0, Math.PI * 2);
+              g2d.fill();
+            });
+            g2d.globalAlpha = 1;
+          }
+
+          // Lignes guides au sommet et au creux
+          g2d.strokeStyle = palette.guide;
+          g2d.lineWidth = 1;
+          g2d.setLineDash([3, 7]);
+          [cy - amp, cy + amp].forEach(function (y) {
+            g2d.beginPath();
+            g2d.moveTo(18, y);
+            g2d.lineTo(w - 18, y);
+            g2d.stroke();
+          });
+          // Axe vertical de la sphère
+          g2d.beginPath();
+          g2d.moveTo(cx, cy - amp - 26);
+          g2d.lineTo(cx, cy + amp + 26);
+          g2d.stroke();
+          g2d.setLineDash([]);
+
+          // Trois sinusoïdes superposées, en phase avec la respiration :
+          // la sphère, au centre, est toujours exactement sur la vague principale.
+          var basePhase = active ? (2 * Math.PI * elapsed) / CYCLE : drift * 0.25;
+          var layers = [
+            { ampScale: 0.66, phaseOff: -0.45, color: palette["wave-far"], width: 2 },
+            { ampScale: 0.84, phaseOff: 0.38, color: palette["wave-mid"], width: 2.6 },
+            { ampScale: 1.0, phaseOff: 0, color: palette["wave-main"], width: 3.6 }
+          ];
+          layers.forEach(function (layer, li) {
+            g2d.beginPath();
+            for (var x = -10; x <= w + 10; x += 4) {
+              var value = -Math.cos(basePhase - k * (x - cx) + layer.phaseOff);
+              var y = cy - value * amp * layer.ampScale;
+              if (x === -10) g2d.moveTo(x, y); else g2d.lineTo(x, y);
+            }
+            g2d.strokeStyle = layer.color;
+            g2d.lineWidth = layer.width;
+            g2d.lineCap = "round";
+            if (li === layers.length - 1) {
+              g2d.shadowColor = palette["wave-main"];
+              g2d.shadowBlur = 14;
+            }
+            g2d.stroke();
+            g2d.shadowBlur = 0;
+          });
+
+          // Sphère de respiration
+          var orbY = cy - v * amp;
+          var lift = (v + 1) / 2; // 0 en bas, 1 en haut
+          var orbR = 24 + lift * 11;
+
+          // Halo
+          var halo = g2d.createRadialGradient(cx, orbY, orbR * 0.4, cx, orbY, orbR * 3.1);
+          halo.addColorStop(0, palette["wave-mid"]);
+          halo.addColorStop(1, "rgba(0,0,0,0)");
+          g2d.fillStyle = halo;
+          g2d.beginPath();
+          g2d.arc(cx, orbY, orbR * 3.1, 0, Math.PI * 2);
+          g2d.fill();
+
+          // Anneau d'impulsion juste après chaque gong
+          if (active && state !== "done" && !reducedMotion) {
+            var sinceBoundary = elapsed % PHASE;
+            if (sinceBoundary < 1.1) {
+              var t = sinceBoundary / 1.1;
+              g2d.strokeStyle = Math.floor(elapsed / PHASE) % 2 === 0 ? palette.accent : palette.warm;
+              g2d.globalAlpha = (1 - t) * 0.55;
+              g2d.lineWidth = 2;
+              g2d.beginPath();
+              g2d.arc(cx, orbY, orbR + 6 + t * 46, 0, Math.PI * 2);
+              g2d.stroke();
+              g2d.globalAlpha = 1;
+            }
+          }
+
+          // Corps de la sphère
+          var body = g2d.createRadialGradient(
+            cx - orbR * 0.35, orbY - orbR * 0.4, orbR * 0.15,
+            cx, orbY, orbR
+          );
+          body.addColorStop(0, palette["orb-core"]);
+          body.addColorStop(0.55, palette["orb-mid"]);
+          body.addColorStop(1, palette["orb-edge"]);
+          g2d.fillStyle = body;
+          g2d.shadowColor = palette["orb-edge"];
+          g2d.shadowBlur = 22;
+          g2d.beginPath();
+          g2d.arc(cx, orbY, orbR, 0, Math.PI * 2);
+          g2d.fill();
+          g2d.shadowBlur = 0;
+
+          // Compte à rebours de la phase, au cœur de la sphère
+          if (state === "running" || state === "paused") {
+            var left = Math.ceil(PHASE - (elapsed % PHASE));
+            g2d.fillStyle = palette["orb-text"];
+            g2d.font = "600 " + Math.round(orbR * 0.95) + "px Outfit, system-ui, sans-serif";
+            g2d.textAlign = "center";
+            g2d.textBaseline = "middle";
+            g2d.fillText(String(left), cx, orbY + 1);
+          }
+        }
+
+        function frame(nowMs) {
+          if (state === "running") {
+            var elapsed = elapsedNow();
+            if (elapsed >= durationSec()) {
+              finishSession();
+            } else {
+              updateStats(elapsed);
+              updatePhaseUI(elapsed);
+            }
+          }
+          draw(nowMs);
+          requestAnimationFrame(frame);
+        }
+
+        /* ---------------- Initialisation ---------------- */
+
+        renderPresets();
+        setDuration(5);
+        updateStats(0);
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
